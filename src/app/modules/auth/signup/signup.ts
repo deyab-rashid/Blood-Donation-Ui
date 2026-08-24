@@ -32,16 +32,16 @@ import {Auth} from '../../../core/services/auth';
 export class Signup {
 
   signupForm: FormGroup;
-  isLoading = false;
-  hidePassword = true;
+  isFormSubmitting = false;
+  isPasswordHidden = true;
 
   constructor(
-    private fb: FormBuilder,
-    private authService: Auth,
-    private router: Router,
-    private snackBar: MatSnackBar
+    private formBuilder: FormBuilder,
+    private authenticationService: Auth,
+    private applicationRouter: Router,
+    private notificationSnackBar: MatSnackBar
   ) {
-    this.signupForm = this.fb.group({
+    this.signupForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
       phone: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       password: ['', [Validators.required, Validators.minLength(6)]]
@@ -51,28 +51,28 @@ export class Signup {
   onSubmit(): void {
     if (this.signupForm.invalid) return;
 
-    this.isLoading = true;
-    this.authService.signup(this.signupForm.value).subscribe({
+    this.isFormSubmitting = true;
+    this.authenticationService.signup(this.signupForm.value).subscribe({
       next: () => {
-        this.snackBar.open(
-          'Account created! Check your email for OTP.',
+        this.notificationSnackBar.open(
+          'Account created! Please check your email for the OTP.',
           'Close',
           { duration: 4000 }
         );
-        this.router.navigate(['/auth/verify-otp'], {
+        this.applicationRouter.navigate(['/auth/verify-otp'], {
           queryParams: { email: this.signupForm.value.email }
         });
       },
-      error: (err) => {
-        this.isLoading = false;
-        this.snackBar.open(
-          err.error || 'Signup failed. Please try again.',
+      error: (authenticationError: any) => {
+        this.isFormSubmitting = false;
+        this.notificationSnackBar.open(
+          authenticationError.error || 'Signup failed. Please check your details and try again.',
           'Close',
-          { duration: 3000 }
+          { duration: 4000 }
         );
       },
       complete: () => {
-        this.isLoading = false;
+        this.isFormSubmitting = false;
       }
     });
   }

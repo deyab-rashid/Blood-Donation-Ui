@@ -1,67 +1,63 @@
-<div class="min-h-screen flex items-center justify-center bg-red-50">
+<div class="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-red-50 to-gray-100 p-4 sm:p-8">
 
-  <mat-card class="w-full max-w-md p-6 shadow-xl rounded-2xl">
+  <mat-card class="w-full max-w-4xl shadow-2xl rounded-3xl overflow-hidden no-padding-card">
 
-    <!-- Header -->
-    <div class="flex flex-col items-center mb-8">
-      <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mb-4">
-        <mat-icon class="text-white text-4xl">mark_email_read</mat-icon>
+    <div class="flex flex-col md:flex-row w-full h-full bg-white">
+
+      <div class="hidden md:flex md:w-1/2 flex-col justify-center items-center text-center text-white bg-gradient-to-b from-red-500 to-red-700 p-10">
+        <div class="bg-white/20 p-4 rounded-full mb-6 backdrop-blur-sm">
+          <mat-icon class="!w-20 !h-20 !text-[80px]">mark_email_read</mat-icon>
+        </div>
+        <h2 class="text-4xl font-extrabold mb-4 leading-tight tracking-wide">Verify Your Email</h2>
+        <p class="text-red-100 text-lg px-2 font-medium">We have sent a 6-digit verification code to your email. Please enter it below to activate your account.</p>
       </div>
-      <h1 class="text-2xl font-bold text-red-700">Verify Email</h1>
-      <p class="text-gray-500 text-sm mt-1 text-center">
-        We sent a 6-digit code to <br/>
-        <span class="font-semibold text-red-600">{{ email }}</span>
-      </p>
+
+      <div class="w-full md:w-1/2 flex flex-col justify-center p-8 sm:p-12">
+
+        <div class="mb-8 text-center md:text-left">
+          <h1 class="text-3xl font-extrabold text-gray-800">Enter Code</h1>
+          <p class="text-gray-500 mt-2 text-base">Please check your inbox or spam folder</p>
+        </div>
+
+        <form [formGroup]="otpVerificationForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-5">
+
+          <mat-form-field appearance="outline" class="w-full custom-dense-field" subscriptSizing="dynamic">
+            <mat-label>6-Digit Verification Code</mat-label>
+            <mat-icon matPrefix class="text-gray-400 mr-3">password</mat-icon>
+            <input matInput type="text" formControlName="verificationCode" placeholder="e.g., 123456" maxlength="6"/>
+            <mat-error>
+              @if (otpVerificationForm.get('verificationCode')?.hasError('required')) {
+                Verification code is strictly required.
+              }
+              @else if (otpVerificationForm.get('verificationCode')?.hasError('pattern')) {
+                Please enter exactly 6 digits.
+              }
+            </mat-error>
+          </mat-form-field>
+
+          <button mat-raised-button color="warn" type="submit" class="w-full h-14 mt-4 text-lg font-bold auth-button transition-transform active:scale-95" [disabled]="otpVerificationForm.invalid || isFormSubmitting">
+            @if (isFormSubmitting) {
+              <mat-spinner diameter="24" class="mr-2 inline-block"></mat-spinner> Verifying...
+            } @else {
+              Verify Account
+            }
+          </button>
+
+        </form>
+
+        <p class="text-center text-gray-600 text-sm mt-8 pt-6 border-t border-gray-100">
+          Didn't receive the code?
+          <button mat-button color="warn" class="font-bold hover:underline transition-colors" (click)="resendVerificationCode()" [disabled]="isResendingCode">
+            @if (isResendingCode) {
+              Sending...
+            } @else {
+              Resend Code
+            }
+          </button>
+        </p>
+
+      </div>
     </div>
-
-    <!-- Form -->
-    <form [formGroup]="otpForm" (ngSubmit)="onSubmit()">
-
-      <!-- OTP Input -->
-      <mat-form-field appearance="outline" class="w-full mb-6">
-        <mat-label>Verification Code</mat-label>
-        <input matInput
-               type="text"
-               formControlName="otpCode"
-               placeholder="Enter 6-digit code"
-               maxlength="6"/>
-        <mat-icon matSuffix>lock</mat-icon>
-        <mat-error>
-          @if (otpForm.get('otpCode')?.hasError('required')) {
-            OTP code is required
-          } @else if (otpForm.get('otpCode')?.hasError('minlength')) {
-            Code must be 6 digits
-          }
-        </mat-error>
-      </mat-form-field>
-
-      <!-- Verify Button -->
-      <button mat-raised-button
-              color="warn"
-              type="submit"
-              class="w-full h-12 text-lg"
-              [disabled]="otpForm.invalid || isLoading">
-        @if (isLoading) {
-          <mat-spinner diameter="24" class="inline-block mr-2"></mat-spinner>
-          Verifying...
-        } @else {
-          Verify Email
-        }
-      </button>
-
-    </form>
-
-    <!-- Footer -->
-    <div class="flex flex-col items-center mt-6">
-      <p class="text-gray-500 text-sm">
-        Wrong email?
-        <a routerLink="/auth/signup"
-           class="text-red-600 font-semibold hover:underline">
-          Go back to signup
-        </a>
-      </p>
-    </div>
-
   </mat-card>
 
 </div>

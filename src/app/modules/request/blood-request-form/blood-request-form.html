@@ -1,1 +1,264 @@
-<p>blood-request-form works!</p>
+<div class="p-6 bg-gray-50 min-h-screen">
+  <div class="max-w-4xl mx-auto">
+
+    <!-- Page Header -->
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-12 h-12 bg-red-600 rounded-full
+                  flex items-center justify-center">
+        <mat-icon class="text-white">bloodtype</mat-icon>
+      </div>
+      <div>
+        <h1 class="text-2xl font-bold text-gray-800">Request Blood</h1>
+        <p class="text-gray-500 text-sm">
+          Fill the form below — eligible donors will be notified by email
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- Left: Request Form -->
+      <mat-card class="p-6 shadow-md rounded-2xl">
+
+        <p class="text-sm font-semibold text-red-600 uppercase
+                   tracking-wider mb-4">
+          New Blood Request
+        </p>
+
+        <form [formGroup]="requestForm" (ngSubmit)="onSubmit()">
+
+          <!-- Patient Name -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Patient Name</mat-label>
+            <input matInput formControlName="patientName"
+                   placeholder="Enter patient name"/>
+            <mat-icon matSuffix>person</mat-icon>
+          </mat-form-field>
+          @if (requestForm.get('patientName')?.hasError('required') &&
+          requestForm.get('patientName')?.touched) {
+            <mat-error class="text-xs block -mt-3 mb-2">
+              Patient name is required
+            </mat-error>
+          }
+
+          <!-- Patient Details -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Patient Details (Optional)</mat-label>
+            <textarea matInput formControlName="patientDetails"
+                      placeholder="Age, condition, etc."
+                      rows="2">
+            </textarea>
+          </mat-form-field>
+
+          <!-- Reason -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Reason for Blood</mat-label>
+            <input matInput formControlName="reason"
+                   placeholder="e.g. Surgery, Accident"/>
+            <mat-icon matSuffix>medical_services</mat-icon>
+          </mat-form-field>
+          @if (requestForm.get('reason')?.hasError('required') &&
+          requestForm.get('reason')?.touched) {
+            <mat-error class="text-xs block -mt-3 mb-2">
+              Reason is required
+            </mat-error>
+          }
+
+          <div class="grid grid-cols-2 gap-4">
+
+            <!-- Blood Group -->
+            <div>
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Blood Group</mat-label>
+                <mat-select formControlName="bloodGroup">
+                  @for (group of bloodGroups; track group) {
+                    <mat-option [value]="group">{{ group }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              @if (requestForm.get('bloodGroup')?.hasError('required') &&
+              requestForm.get('bloodGroup')?.touched) {
+                <mat-error class="text-xs block -mt-3 mb-2">
+                  Blood group is required
+                </mat-error>
+              }
+            </div>
+
+            <!-- Bags Needed -->
+            <div>
+              <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Bags Needed</mat-label>
+                <input matInput type="number"
+                       formControlName="bagsNeeded"
+                       placeholder="e.g. 2"/>
+                <mat-icon matSuffix>water_drop</mat-icon>
+              </mat-form-field>
+              @if (requestForm.get('bagsNeeded')?.hasError('min') &&
+              requestForm.get('bagsNeeded')?.touched) {
+                <mat-error class="text-xs block -mt-3 mb-2">
+                  Minimum 1 bag
+                </mat-error>
+              }
+            </div>
+
+          </div>
+
+          <!-- Contact Number -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Contact Number</mat-label>
+            <input matInput formControlName="contactNumber"
+                   placeholder="01XXXXXXXXX"/>
+            <mat-icon matSuffix>phone</mat-icon>
+          </mat-form-field>
+          @if (requestForm.get('contactNumber')?.hasError('required') &&
+          requestForm.get('contactNumber')?.touched) {
+            <mat-error class="text-xs block -mt-3 mb-2">
+              Contact number is required
+            </mat-error>
+          }
+          @if (requestForm.get('contactNumber')?.hasError('pattern') &&
+          requestForm.get('contactNumber')?.touched) {
+            <mat-error class="text-xs block -mt-3 mb-2">
+              Enter valid 11-digit number
+            </mat-error>
+          }
+
+          <mat-divider class="my-4"></mat-divider>
+
+          <p class="text-sm font-semibold text-red-600 uppercase
+                     tracking-wider mb-4">
+            Hospital Information
+          </p>
+
+          <!-- Hospital Name -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Hospital Name</mat-label>
+            <input matInput formControlName="hospitalName"
+                   placeholder="e.g. Dhaka Medical College"/>
+            <mat-icon matSuffix>local_hospital</mat-icon>
+          </mat-form-field>
+          @if (requestForm.get('hospitalName')?.hasError('required') &&
+          requestForm.get('hospitalName')?.touched) {
+            <mat-error class="text-xs block -mt-3 mb-2">
+              Hospital name is required
+            </mat-error>
+          }
+
+          <!-- Hospital Address -->
+          <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Hospital Address</mat-label>
+            <input matInput formControlName="hospitalAddress"
+                   placeholder="Enter hospital address"/>
+            <mat-icon matSuffix>location_on</mat-icon>
+          </mat-form-field>
+          @if (requestForm.get('hospitalAddress')?.hasError('required') &&
+          requestForm.get('hospitalAddress')?.touched) {
+            <mat-error class="text-xs block -mt-3 mb-2">
+              Hospital address is required
+            </mat-error>
+          }
+
+          <!-- Submit Button -->
+          <button mat-raised-button
+                  color="warn"
+                  type="submit"
+                  class="w-full h-12 text-lg mt-4"
+                  [disabled]="requestForm.invalid || isSubmitting">
+            @if (isSubmitting) {
+              <ng-container>
+                <mat-spinner diameter="24" class="inline-block mr-2"></mat-spinner>
+                Sending Request...
+              </ng-container>
+            } @else {
+              <ng-container>
+                <mat-icon>send</mat-icon>
+                Send Blood Request
+              </ng-container>
+            }
+          </button>
+
+        </form>
+      </mat-card>
+
+      <!-- Right: My Requests -->
+      <div>
+        <p class="text-sm font-semibold text-gray-600 uppercase
+                   tracking-wider mb-4">
+          My Requests
+        </p>
+
+        @if (isLoadingRequests) {
+          <div class="flex justify-center items-center h-32">
+            <mat-spinner diameter="36"></mat-spinner>
+          </div>
+        } @else if (myRequests.length === 0) {
+          <mat-card class="p-6 shadow-md rounded-2xl text-center">
+            <mat-icon class="text-gray-300 text-6xl">bloodtype</mat-icon>
+            <p class="text-gray-400 mt-2">No requests yet</p>
+          </mat-card>
+        } @else {
+          @for (req of myRequests; track req.id) {
+            <mat-card class="p-4 shadow-md rounded-2xl mb-4">
+
+              <!-- Request Header -->
+              <div class="flex justify-between items-start mb-3">
+                <div>
+                  <p class="font-bold text-gray-800">{{ req.patientName }}</p>
+                  <p class="text-xs text-gray-400">
+                    ID: {{ req.requestCode }}
+                  </p>
+                </div>
+                <span [class]="'text-xs px-3 py-1 rounded-full font-semibold '
+                               + getStatusColor(req.status)">
+                  {{ req.status }}
+                </span>
+              </div>
+
+              <mat-divider class="mb-3"></mat-divider>
+
+              <!-- Request Details -->
+              <div class="grid grid-cols-2 gap-2 text-sm mb-3">
+                <div class="flex items-center gap-1 text-gray-600">
+                  <mat-icon class="text-red-500 text-base">
+                    water_drop
+                  </mat-icon>
+                  {{ req.bloodGroup }} · {{ req.bagsNeeded }} bag(s)
+                </div>
+                <div class="flex items-center gap-1 text-gray-600">
+                  <mat-icon class="text-red-500 text-base">
+                    local_hospital
+                  </mat-icon>
+                  {{ req.hospitalName }}
+                </div>
+                <div class="flex items-center gap-1 text-gray-600">
+                  <mat-icon class="text-red-500 text-base">
+                    medical_services
+                  </mat-icon>
+                  {{ req.reason }}
+                </div>
+                <div class="flex items-center gap-1 text-gray-600">
+                  <mat-icon class="text-red-500 text-base">
+                    group
+                  </mat-icon>
+                  {{ req.acceptorIds.length }} donor(s) accepted
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex justify-end gap-2">
+                <button mat-stroked-button
+                        color="warn"
+                        (click)="onDeleteRequest(req.id)">
+                  <mat-icon>delete</mat-icon>
+                  Delete
+                </button>
+              </div>
+
+            </mat-card>
+          }
+        }
+      </div>
+
+    </div>
+  </div>
+</div>

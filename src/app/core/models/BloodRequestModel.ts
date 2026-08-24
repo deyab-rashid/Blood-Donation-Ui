@@ -1,4 +1,4 @@
-export interface BloodRequest {
+export interface BloodRequestModel {
   id: string;
   requestCode: string;
   requesterUserId: string;

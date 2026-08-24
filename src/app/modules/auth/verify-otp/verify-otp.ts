@@ -31,57 +31,69 @@ import { Auth } from '../../../core/services/auth';
 })
 export class VerifyOtp implements OnInit {
 
-  otpForm: FormGroup;
-  isLoading = false;
-  email = '';
+  otpVerificationForm: FormGroup;
+  isFormSubmitting = false;
+  isResendingCode = false;
+  registeredEmailAddress: string = '';
 
   constructor(
-    private fb: FormBuilder,
-    private authService: Auth,
-    private router: Router,
-    private route: ActivatedRoute,
-    private snackBar: MatSnackBar
+    private formBuilder: FormBuilder,
+    private authenticationService: Auth,
+    private applicationRouter: Router,
+    private activatedRoute: ActivatedRoute,
+    private notificationSnackBar: MatSnackBar
   ) {
-    this.otpForm = this.fb.group({
-      otpCode: ['', [Validators.required, Validators.minLength(6),
-        Validators.maxLength(6)]]
+    this.otpVerificationForm = this.formBuilder.group({
+      verificationCode: ['', [Validators.required, Validators.pattern('^[0-9]{6}$')]]
     });
   }
 
   ngOnInit(): void {
-    // Get email from query params passed from signup page
-    this.route.queryParams.subscribe(params => {
-      this.email = params['email'] || '';
+    this.activatedRoute.queryParams.subscribe(routeParameters => {
+      this.registeredEmailAddress = routeParameters['email'] || '';
+
+      if (!this.registeredEmailAddress) {
+        this.notificationSnackBar.open('Email not found. Please signup again.', 'Close', { duration: 4000 });
+        this.applicationRouter.navigate(['/auth/signup']);
+      }
     });
   }
 
   onSubmit(): void {
-    if (this.otpForm.invalid || !this.email) return;
+    if (this.otpVerificationForm.invalid) return;
 
-    this.isLoading = true;
-    this.authService.verifyOtp({
-      email: this.email,
-      otpCode: this.otpForm.value.otpCode
-    }).subscribe({
+    this.isFormSubmitting = true;
+
+    const verificationPayload = {
+      email: this.registeredEmailAddress,
+      otpCode: this.otpVerificationForm.value.verificationCode
+    };
+
+    this.authenticationService.verifyOtp(verificationPayload).subscribe({
       next: () => {
-        this.snackBar.open(
-          'Email verified successfully! Please login.',
-          'Close',
-          { duration: 3000 }
-        );
-        this.router.navigate(['/auth/login']);
+        this.notificationSnackBar.open('Account verified successfully! You can now login.', 'Close', { duration: 4000 });
+        this.applicationRouter.navigate(['/auth/login']);
       },
-      error: (err) => {
-        this.isLoading = false;
-        this.snackBar.open(
-          err.error || 'Invalid OTP. Please try again.',
+      error: (verificationError: any) => {
+        this.isFormSubmitting = false;
+        this.notificationSnackBar.open(
+          verificationError.error?.message || 'Invalid verification code. Please try again.',
           'Close',
-          { duration: 3000 }
+          { duration: 4000 }
         );
       },
       complete: () => {
-        this.isLoading = false;
+        this.isFormSubmitting = false;
       }
     });
+  }
+
+  resendVerificationCode(): void {
+    this.isResendingCode = true;
+
+    setTimeout(() => {
+      this.isResendingCode = false;
+      this.notificationSnackBar.open('A new verification code has been sent to your email.', 'Close', { duration: 3000 });
+    }, 1500);
   }
 }

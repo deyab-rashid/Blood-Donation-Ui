@@ -31,16 +31,16 @@ import {MatButtonModule} from '@angular/material/button';
 export class Login {
 
   loginForm: FormGroup;
-  isLoading = false;
-  hidePassword = true;
+  isFormSubmitting = false;
+  isPasswordHidden = true;
 
   constructor(
-    private fb: FormBuilder,
-    private authService: Auth,
-    private router: Router,
-    private snackBar: MatSnackBar
+    private formBuilder: FormBuilder,
+    private authenticationService: Auth,
+    private applicationRouter: Router,
+    private notificationSnackBar: MatSnackBar
   ) {
-    this.loginForm = this.fb.group({
+    this.loginForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]]
     });
@@ -49,30 +49,34 @@ export class Login {
   onSubmit(): void {
     if (this.loginForm.invalid) return;
 
-    this.isLoading = true;
-    this.authService.login(this.loginForm.value).subscribe({
-      next: (res: any) => {
-        this.authService.saveToken(res.token, res.email, res.role);
-        this.snackBar.open('Login successful!', 'Close', { duration: 3000 });
+    this.isFormSubmitting = true;
+    this.authenticationService.login(this.loginForm.value).subscribe({
+      next: (authenticationResponse: any) => {
+        this.authenticationService.saveToken(
+          authenticationResponse.token,
+          authenticationResponse.email,
+          authenticationResponse.role
+        );
 
-        if (res.role === 'ADMIN') {
-          this.router.navigate(['/admin']);
+        this.notificationSnackBar.open('Login successful!', 'Close', { duration: 3000 });
+
+        if (authenticationResponse.role === 'ADMIN') {
+          this.applicationRouter.navigate(['/admin']);
         } else {
-          this.router.navigate(['/profile']);
+          this.applicationRouter.navigate(['/profile']);
         }
       },
-      error: (err:any) => {
-        this.isLoading = false;
-        this.snackBar.open(
-          err.error?.message || 'Login failed. Please try again.',
+      error: (authenticationError: any) => {
+        this.isFormSubmitting = false;
+        this.notificationSnackBar.open(
+          authenticationError.error?.message || 'Login failed. Please try again.',
           'Close',
-          { duration: 3000 }
+          { duration: 4000 }
         );
       },
       complete: () => {
-        this.isLoading = false;
+        this.isFormSubmitting = false;
       }
     });
   }
-
 }

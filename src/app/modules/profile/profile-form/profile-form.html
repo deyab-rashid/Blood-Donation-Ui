@@ -1,1 +1,162 @@
-<p>profile-form works!</p>
+<div class="w-full max-w-6xl mx-auto py-4 animate-fade-in">
+
+  <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center bg-gradient-to-r from-red-600 to-red-700 p-6 rounded-2xl text-white shadow-md gap-4">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold">Hello, Blood Donor Hero! 👋</h1>
+      <p class="text-red-100 text-sm mt-1">Manage your health metrics, tracking data, and donation eligibility status here.</p>
+    </div>
+    <div class="bg-white/20 px-4 py-2 rounded-xl backdrop-blur-sm flex items-center gap-2">
+      <mat-icon>workspace_premium</mat-icon>
+      <span class="font-bold">0 Points Earned</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <div class="lg:col-span-1 flex flex-col gap-6">
+      <mat-card class="border-0 shadow-xl rounded-2xl bg-white p-6 text-center flex flex-col items-center">
+        <div class="w-24 h-24 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-extrabold text-3xl shadow-inner mb-4 relative">
+          @if (profileDetailsFormGroup.get('bloodGroup')?.value) {
+            {{ profileDetailsFormGroup.get('bloodGroup')?.value }}
+          } @else {
+            <mat-icon style="font-size: 40px; height: 40px; width: 40px;">person</mat-icon>
+          }
+          <span class="absolute bottom-1 right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></span>
+        </div>
+
+        <h2 class="text-xl font-bold text-gray-800">
+          {{ profileDetailsFormGroup.get('fullName')?.value || 'Anonymous Hero' }}
+        </h2>
+        <p class="text-gray-500 text-sm mt-1 flex items-center gap-1">
+          <mat-icon class="text-base h-4 w-4">mail</mat-icon> {{ userRegisteredEmailAddress }}
+        </p>
+
+        <mat-divider class="w-full my-4"></mat-divider>
+
+        <div class="w-full flex flex-col gap-3">
+          <div class="flex justify-between items-center bg-gray-50 p-3 rounded-xl border border-gray-100">
+            <span class="text-gray-500 text-sm font-medium">Eligibility Status</span>
+
+            @if (isUserEligibleToDonate) {
+              <span class="px-3 py-1 bg-green-100 text-green-700 font-bold text-xs rounded-full uppercase tracking-wider shadow-sm">
+      Ready to Donate
+    </span>
+            } @else {
+              <span class="px-3 py-1 bg-red-100 text-red-700 font-bold text-xs rounded-full uppercase tracking-wider shadow-sm">
+      Not Eligible Yet
+    </span>
+            }
+
+          </div>
+          <div class="flex justify-between items-center bg-gray-50 p-3 rounded-xl border border-gray-100">
+            <span class="text-gray-500 text-sm font-medium">Total Donations</span>
+            <span class="font-bold text-gray-800">0 Times</span>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <div class="lg:col-span-2">
+      <mat-card class="border-0 shadow-xl rounded-2xl bg-white p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-6 border-b border-gray-100 pb-4">
+          <div class="p-2 bg-red-50 rounded-xl text-red-600">
+            <mat-icon>manage_accounts</mat-icon>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-gray-800">Complete Profile Particulars</h2>
+            <p class="text-gray-400 text-xs">Please provide your precise details to make blood requests or respond to emergencies.</p>
+          </div>
+        </div>
+
+        <form [formGroup]="profileDetailsFormGroup" (ngSubmit)="onFormSubmit()" class="flex flex-col gap-5 w-full">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full custom-dense-field" subscriptSizing="dynamic">
+              <mat-label>Full Name</mat-label>
+              <mat-icon matPrefix class="text-gray-400 mr-2">person_outline</mat-icon>
+              <input matInput type="text" formControlName="fullName" placeholder="Enter your full name"/>
+              <mat-error style="color: red !important; font-weight: bold;">Full name is strictly required.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full custom-dense-field" subscriptSizing="dynamic">
+              <mat-label>Phone Number</mat-label>
+              <mat-icon matPrefix class="text-gray-400 mr-2">phone</mat-icon>
+              <input matInput type="tel" formControlName="phoneNumber" placeholder="01XXXXXXXXX"/>
+              <mat-error style="color: red !important; font-weight: bold;">Valid 11-digit phone number is required.</mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <mat-form-field appearance="outline" class="w-full custom-dense-field" subscriptSizing="dynamic">
+              <mat-label>Blood Group</mat-label>
+              <mat-icon matPrefix class="text-gray-400 mr-2">opacity</mat-icon>
+              <mat-select formControlName="bloodGroup">
+                <mat-option value="A+">A Positive (A+)</mat-option>
+                <mat-option value="A-">A Negative (A-)</mat-option>
+                <mat-option value="B+">B Positive (B+)</mat-option>
+                <mat-option value="B-">B Negative (B-)</mat-option>
+                <mat-option value="AB+">AB Positive (AB+)</mat-option>
+                <mat-option value="AB-">AB Negative (AB-)</mat-option>
+                <mat-option value="O+">O Positive (O+)</mat-option>
+                <mat-option value="O-">O Negative (O-)</mat-option>
+              </mat-select>
+              <mat-error style="color: red !important; font-weight: bold;">Blood group is required.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full custom-dense-field" subscriptSizing="dynamic">
+              <mat-label>Weight (kg)</mat-label>
+              <mat-icon matPrefix class="text-gray-400 mr-2">monitor_weight</mat-icon>
+              <input matInput type="number" formControlName="bodyWeight" placeholder="e.g. 65"/>
+              <mat-error style="color: red !important; font-weight: bold;">Weight must be valid positive value.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full custom-dense-field" subscriptSizing="dynamic">
+              <mat-label>Date of Birth</mat-label>
+              <mat-icon matPrefix class="text-gray-400 mr-2">cake</mat-icon>
+              <input matInput type="date" formControlName="dateOfBirth"/>
+              <mat-error style="color: red !important; font-weight: bold;">Date of birth is required.</mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full custom-dense-field" subscriptSizing="dynamic">
+              <mat-label>NID or Passport Number (Optional)</mat-label>
+              <mat-icon matPrefix class="text-gray-400 mr-2">badge</mat-icon>
+              <input matInput type="text" formControlName="nationalIdentityNumber" placeholder="Enter identification code"/>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full custom-dense-field" subscriptSizing="dynamic">
+              <mat-label>Last Blood Donation Date</mat-label>
+              <mat-icon matPrefix class="text-gray-400 mr-2">history</mat-icon>
+              <input matInput type="date" formControlName="lastDonationDate"/>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="w-full custom-dense-field" subscriptSizing="dynamic">
+            <mat-label>Current Residential Address</mat-label>
+            <mat-icon matPrefix class="text-gray-400 mr-2">location_on</mat-icon>
+            <input matInput type="text" formControlName="residentialAddress" placeholder="e.g. Mohakhali, Dhaka, Bangladesh"/>
+            <mat-error style="color: red !important; font-weight: bold;">Address details are required.</mat-error>
+          </mat-form-field>
+
+          <div class="flex justify-end items-center gap-3 mt-4 border-t border-gray-100 pt-5">
+            <button mat-raised-button color="warn" type="submit" class="h-12 px-6 rounded-xl font-bold shadow-md profile-submit-button" [disabled]="profileDetailsFormGroup.invalid || isFormSubmitting">
+              @if (isFormSubmitting) {
+                <div class="flex items-center gap-2">
+                  <mat-spinner diameter="20"></mat-spinner>
+                  <span>Updating Details...</span>
+                </div>
+              } @else {
+                <div class="flex items-center gap-1">
+                  <mat-icon>save</mat-icon> Save Profile Configurations
+                </div>
+              }
+            </button>
+          </div>
+
+        </form>
+      </mat-card>
+    </div>
+
+  </div>
+</div>

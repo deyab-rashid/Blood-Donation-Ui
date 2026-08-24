@@ -2,22 +2,23 @@ import { Injectable } from '@angular/core';
 import {environment} from '../../../environments/environment';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
+import { UserModel } from '../models/userModel';
 
 @Injectable({
   providedIn: 'root',
 })
-export class User {
+export class UserService {
 
   private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
-  getProfile(): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/user/profile`);
+  getProfile(): Observable<UserModel> {        // ← return UserModel not User
+    return this.http.get<UserModel>(`${this.apiUrl}/user/profile`);
   }
 
-  updateProfile(data: any): Observable<User> {
-    return this.http.put<User>(`${this.apiUrl}/user/profile`, data);
+  updateProfile(data: any): Observable<UserModel> {   // ← return UserModel
+    return this.http.put<UserModel>(`${this.apiUrl}/user/profile`, data);
   }
 
   deleteAccount(): Observable<string> {

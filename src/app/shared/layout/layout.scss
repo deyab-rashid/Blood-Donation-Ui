@@ -1,0 +1,16 @@
+:host {
+  display: block;
+  height: 100vh;
+  width: 100%;
+}
+
+/* Force icons to match the red text color when a menu item is active */
+::ng-deep .mat-mdc-list-item.mdc-list-item--activated .mat-mdc-list-item-icon {
+  color: #dc2626 !important; /* Tailwind red-600 */
+}
+
+/* Give hover effect to non-active items */
+::ng-deep .mat-mdc-list-item:not(.mdc-list-item--activated):hover .mat-mdc-list-item-icon {
+  color: #ef4444 !important; /* Tailwind red-500 */
+  transition: color 0.3s ease;
+}

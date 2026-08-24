@@ -1,0 +1,86 @@
+<mat-sidenav-container class="h-screen w-full bg-gray-50">
+
+  <mat-sidenav #sideNavigationPanel [mode]="'side'" [opened]="isSidebarOpened" class="w-64 bg-white shadow-lg border-r border-gray-100">
+
+    <div class="flex items-center justify-center h-16 bg-red-600 text-white shadow-md">
+      <mat-icon class="mr-2 text-3xl h-8 w-8">bloodtype</mat-icon>
+      <span class="text-xl font-bold tracking-wide">BloodLink</span>
+    </div>
+
+    <mat-nav-list class="pt-4">
+
+      <a mat-list-item routerLink="/profile" routerLinkActive="bg-red-50 text-red-600 border-r-4 border-red-600 font-semibold transition-all">
+        <mat-icon matListItemIcon class="text-gray-500">person</mat-icon>
+        <span matListItemTitle>My Profile</span>
+      </a>
+
+      <a mat-list-item routerLink="/requests" routerLinkActive="bg-red-50 text-red-600 border-r-4 border-red-600 font-semibold transition-all">
+        <mat-icon matListItemIcon class="text-gray-500">search</mat-icon>
+        <span matListItemTitle>Find Blood</span>
+      </a>
+
+      <a mat-list-item routerLink="/history" routerLinkActive="bg-red-50 text-red-600 border-r-4 border-red-600 font-semibold transition-all">
+        <mat-icon matListItemIcon class="text-gray-500">history</mat-icon>
+        <span matListItemTitle>Donation History</span>
+      </a>
+
+      <a mat-list-item routerLink="/notifications" routerLinkActive="bg-red-50 text-red-600 border-r-4 border-red-600 font-semibold transition-all">
+        <mat-icon matListItemIcon class="text-gray-500">notifications</mat-icon>
+        <span matListItemTitle>Notifications</span>
+      </a>
+
+      @if (userRoleType === 'ADMIN') {
+        <mat-divider class="my-4"></mat-divider>
+        <div mat-subheader class="text-xs text-gray-400 font-bold uppercase px-4 mb-2 tracking-wider">Admin Actions</div>
+        <a mat-list-item routerLink="/admin/dashboard" routerLinkActive="bg-red-50 text-red-600 border-r-4 border-red-600 font-semibold transition-all">
+          <mat-icon matListItemIcon class="text-gray-500">admin_panel_settings</mat-icon>
+          <span matListItemTitle>Admin Dashboard</span>
+        </a>
+      }
+
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="flex flex-col h-full bg-gray-50">
+
+    <mat-toolbar class="bg-white shadow-sm border-b border-gray-100 h-16 flex justify-between items-center px-4 z-10">
+
+      <div class="flex items-center">
+        <button mat-icon-button (click)="toggleSideNavigationPanel()" aria-label="Toggle sidebar" class="text-gray-600 hover:text-red-600 transition-colors">
+          <mat-icon>menu</mat-icon>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button mat-icon-button class="text-gray-500 hover:text-red-600 transition-colors">
+          <mat-icon>notifications_none</mat-icon>
+        </button>
+
+        <button mat-button [matMenuTriggerFor]="userProfileMenu" class="flex items-center gap-2 rounded-full px-2 py-1 hover:bg-gray-50 transition-colors ml-2">
+          <div class="w-9 h-9 rounded-full bg-red-100 flex items-center justify-center text-red-600 font-bold shadow-sm">
+            ME
+          </div>
+          <mat-icon class="text-gray-500">expand_more</mat-icon>
+        </button>
+
+        <mat-menu #userProfileMenu="matMenu" class="mt-2 rounded-xl shadow-xl min-w-[200px]">
+          <button mat-menu-item routerLink="/profile">
+            <mat-icon class="text-gray-500">account_circle</mat-icon>
+            <span>Account Settings</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logoutUserAccount()" class="text-red-600 hover:bg-red-50 transition-colors">
+            <mat-icon class="text-red-600">logout</mat-icon>
+            <span class="font-semibold">Logout</span>
+          </button>
+        </mat-menu>
+      </div>
+
+    </mat-toolbar>
+
+    <div class="p-6 flex-1 overflow-y-auto w-full">
+      <router-outlet></router-outlet>
+    </div>
+
+  </mat-sidenav-content>
+</mat-sidenav-container>
